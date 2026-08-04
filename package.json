@@ -2,7 +2,7 @@
   "name": "resource-watcher",
   "type": "module",
   "version": "1.0.0",
-  "description": "Resource subscriptions, dynamic lists, and roots — showcasing live resource updates",
+  "description": "Resource subscriptions and live configuration — showcasing resource updates",
   "license": "MIT",
   "main": "dist/index.js",
   "scripts": {

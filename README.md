@@ -38,7 +38,6 @@ Or open the [Inspector](https://inspector.manufact.com/inspector?autoConnect=htt
 - **MCP resources** — static resources with URIs
 - **Subscriptions** — `resources/subscribe` with change notifications
 - **Config panel view** — live config editing with resource sync
-- **Root limitation** — v2 does not expose the legacy request-scoped roots API
 
 ## Tools
 
@@ -47,7 +46,6 @@ Or open the [Inspector](https://inspector.manufact.com/inspector?autoConnect=htt
 | `show-config` | Show the current configuration in a live panel |
 | `update-config` | Update a configuration key/value pair |
 | `toggle-feature` | Toggle a feature flag on or off |
-| `list-roots` | Explain the v2 roots API limitation |
 
 ## MCP App view
 

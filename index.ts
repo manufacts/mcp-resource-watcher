@@ -6,7 +6,7 @@ const server = new MCPServer({
   title: "Resource Watcher",
   version: "1.0.0",
   description:
-    "Resource subscriptions, dynamic lists, and roots — showcasing live resource updates",
+    "Resource subscriptions and live configuration — showcasing resource updates",
 });
 
 let config: Record<string, string> = {
@@ -94,22 +94,6 @@ export const toggleFeature = server.tool(
     await server.notifyToolsChanged();
 
     return { content: [{ type: "text", text: `Feature "${feature}" ${enabled ? "enabled" : "disabled"}` }] };
-  }
-);
-
-export const listRoots = server.tool(
-  {
-    name: "list-roots",
-    description: "List the client workspace roots (if supported by the client)",
-    inputSchema: z.object({}),
-  },
-  async () => {
-    return {
-      content: [{
-        type: "text",
-        text: "Could not list roots: v2 does not expose a request-scoped roots/list API.",
-      }],
-    };
   }
 );
 
