@@ -2,7 +2,7 @@
   "name": "resource-watcher",
   "type": "module",
   "version": "1.0.0",
-  "description": "Resource subscriptions, dynamic lists, and roots — showcasing live resource updates",
+  "description": "Resource subscriptions and live configuration — showcasing resource updates",
   "license": "MIT",
   "main": "dist/index.js",
   "scripts": {
@@ -10,10 +10,11 @@
     "dev": "mcp-use dev",
     "start": "mcp-use start",
     "deploy": "mcp-use deploy",
-    "postinstall": "mcp-use generate-types || true"
+    "typecheck": "mcp-use typecheck",
+    "postinstall": "mcp-use typecheck || true"
   },
   "dependencies": {
-    "mcp-use": "^1.32.0",
+    "mcp-use": "^2.0.4",
     "react": "^19.2.4",
     "react-dom": "^19.2.4",
     "tailwindcss": "^4.2.0",

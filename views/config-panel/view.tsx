@@ -1,23 +1,7 @@
-import {
-  McpUseProvider,
-  useCallTool,
-  useWidget,
-  type WidgetMetadata,
-} from "mcp-use/react";
+import { useCallTool, useSendFollowUp, useToolContext } from "mcp-use/react";
 import React, { useCallback, useState } from "react";
 import "../styles.css";
-import { propSchema, type ConfigPanelProps } from "./types";
-
-export const widgetMetadata: WidgetMetadata = {
-  description: "Configuration panel with live settings and feature flag toggles",
-  props: propSchema,
-  exposeAsTool: false,
-  metadata: {
-    prefersBorder: true,
-    invoking: "Loading config...",
-    invoked: "Config loaded",
-  },
-};
+import type { ConfigPanelProps } from "./types";
 
 function EditableRow({
   configKey,
@@ -133,32 +117,30 @@ function FeatureToggle({
 }
 
 const ConfigPanel: React.FC = () => {
-  const { props, isPending, sendFollowUpMessage } =
-    useWidget<ConfigPanelProps>();
+  const view = useToolContext<"show-config">();
+  const sendFollowUp = useSendFollowUp();
+  const props = view.toolOutput as ConfigPanelProps | undefined;
 
-  const { callTool: updateConfig, isPending: isUpdating } =
-    useCallTool("update-config");
-  const { callTool: toggleFeature, isPending: isToggling } =
-    useCallTool("toggle-feature");
+  const updateConfig = useCallTool("update-config");
+  const toggleFeature = useCallTool("toggle-feature");
 
   const handleUpdateConfig = useCallback(
     (key: string, value: string) => {
-      updateConfig({ key, value });
+      void updateConfig.callTool({ key, value });
     },
     [updateConfig]
   );
 
   const handleToggleFeature = useCallback(
     (feature: string, enabled: boolean) => {
-      toggleFeature({ feature, enabled });
+      void toggleFeature.callTool({ feature, enabled });
     },
     [toggleFeature]
   );
 
-  if (isPending) {
+  if (view.status === "pending") {
     return (
-      <McpUseProvider autoSize>
-        <div className="p-5">
+      <div className="p-5">
           <div className="flex items-center gap-3 mb-4">
             <div className="h-5 w-5 rounded-full border-2 border-blue-500 border-t-transparent animate-spin" />
             <span className="text-sm text-gray-500 dark:text-gray-400">
@@ -173,23 +155,23 @@ const ConfigPanel: React.FC = () => {
               />
             ))}
           </div>
-        </div>
-      </McpUseProvider>
+      </div>
     );
   }
+
+  if (view.status === "error") return <div role="alert">{view.error.message}</div>;
 
   const configEntries = Object.entries(props?.config ?? {});
   const flagEntries = Object.entries(props?.featureFlags ?? {});
 
   return (
-    <McpUseProvider autoSize>
-      <div className="flex flex-col">
+    <div className="flex flex-col">
         <div className="flex items-center justify-between px-4 py-2.5 border-b border-gray-200 dark:border-gray-700">
           <div className="flex items-center gap-2.5">
             <h3 className="text-sm font-semibold text-gray-900 dark:text-gray-100">
               Configuration
             </h3>
-            {(isUpdating || isToggling) && (
+            {(updateConfig.isPending || toggleFeature.isPending) && (
               <span className="inline-flex items-center gap-1.5 text-xs text-blue-500">
                 <span className="h-2 w-2 rounded-full bg-blue-500 animate-pulse" />
                 Saving...
@@ -198,7 +180,7 @@ const ConfigPanel: React.FC = () => {
           </div>
           <button
             onClick={() =>
-              sendFollowUpMessage("Please show the current config")
+              void sendFollowUp({ prompt: "Please show the current config" })
             }
             className="px-2.5 py-1 text-xs font-medium rounded-md border border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors"
           >
@@ -220,7 +202,7 @@ const ConfigPanel: React.FC = () => {
                       configKey={key}
                       value={value}
                       onSave={handleUpdateConfig}
-                      isSaving={isUpdating}
+                      isSaving={updateConfig.isPending}
                     />
                   ))}
                   {configEntries.length === 0 && (
@@ -249,7 +231,7 @@ const ConfigPanel: React.FC = () => {
                   feature={feature}
                   enabled={enabled}
                   onToggle={handleToggleFeature}
-                  isToggling={isToggling}
+                  isToggling={toggleFeature.isPending}
                 />
               ))}
               {flagEntries.length === 0 && (
@@ -260,8 +242,7 @@ const ConfigPanel: React.FC = () => {
             </div>
           </div>
         </div>
-      </div>
-    </McpUseProvider>
+    </div>
   );
 };
 

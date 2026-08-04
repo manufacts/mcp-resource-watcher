@@ -1,4 +1,4 @@
-# Resource Watcher — MCP resources, subscriptions, and roots
+# Resource Watcher — MCP resources, subscriptions, and live configuration
 
 <p>
   <a href="https://github.com/mcp-use/mcp-use">Built with <b>mcp-use</b></a>
@@ -8,7 +8,7 @@
   </a>
 </p>
 
-Showcase of MCP resources, resource templates, subscriptions, change notifications, and client root listing. Includes a config panel widget with live updates when resources change.
+Showcase of MCP resources, subscriptions, change notifications, and live configuration. Includes a config panel MCP App view with live updates when resources change.
 
 ![Resource Watcher Demo](./repo-assets/demo.gif)
 
@@ -35,11 +35,9 @@ Or open the [Inspector](https://inspector.manufact.com/inspector?autoConnect=htt
 
 ## Features
 
-- **MCP resources** — static and templated resources with URIs
+- **MCP resources** — static resources with URIs
 - **Subscriptions** — `resources/subscribe` with change notifications
-- **Resource templates** — dynamic resources with URI template params
-- **Client roots** — `server.listRoots()` to discover client workspace roots
-- **Config panel widget** — live config editing with resource sync
+- **Config panel view** — live config editing with resource sync
 
 ## Tools
 
@@ -48,11 +46,10 @@ Or open the [Inspector](https://inspector.manufact.com/inspector?autoConnect=htt
 | `show-config` | Show the current configuration in a live panel |
 | `update-config` | Update a configuration key/value pair |
 | `toggle-feature` | Toggle a feature flag on or off |
-| `list-roots` | List all client workspace roots |
 
-## Available Widgets
+## MCP App view
 
-| Widget | Preview |
+| View | Preview |
 |--------|---------|
 | `config-panel` | <img src="./repo-assets/widget-resource-dashboard.png" width="500" /> |
 
