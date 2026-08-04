@@ -1,4 +1,4 @@
-import { MCPServer, text, widget, object } from "mcp-use/server";
+import { MCPServer } from "mcp-use";
 import { z } from "zod";
 
 const server = new MCPServer({
@@ -7,7 +7,6 @@ const server = new MCPServer({
   version: "1.0.0",
   description:
     "Resource subscriptions, dynamic lists, and roots — showcasing live resource updates",
-  baseUrl: process.env.MCP_URL || "http://localhost:3000",
 });
 
 let config: Record<string, string> = {
@@ -21,10 +20,6 @@ let featureFlags: Record<string, boolean> = {
   betaFeatures: false,
 };
 
-server.onRootsChanged(async (roots) => {
-  console.log("Client roots changed:", JSON.stringify(roots));
-});
-
 server.resource(
   {
     name: "settings",
@@ -33,62 +28,62 @@ server.resource(
     description: "Current application configuration",
     mimeType: "application/json",
   },
-  async () => object(config)
+  async (uri) => ({
+    contents: [{ uri: uri.href, mimeType: "application/json", text: JSON.stringify(config) }],
+  }),
 );
 
-server.tool(
+const configOutputSchema = z.object({
+  config: z.record(z.string(), z.string()),
+  featureFlags: z.record(z.string(), z.boolean()),
+});
+
+export const showConfig = server.tool(
   {
     name: "show-config",
     description:
       "Display the configuration panel showing current settings and feature flags",
-    schema: z.object({}),
-    widget: {
+    inputSchema: z.object({}),
+    outputSchema: configOutputSchema,
+    view: {
       name: "config-panel",
-      invoking: "Loading config...",
-      invoked: "Config loaded",
+      description: "Configuration panel with live settings and feature flag toggles",
+      prefersBorder: true,
     },
   },
   async () => {
-    return widget({
-      props: { config, featureFlags },
-      output: text("Config loaded"),
-    });
+    const data = { config, featureFlags };
+    return { content: [{ type: "text", text: "Config loaded" }], structuredContent: data };
   }
 );
 
-server.tool(
+export const updateConfig = server.tool(
   {
     name: "update-config",
     description: "Update a configuration setting by key and value",
-    schema: z.object({
+    inputSchema: z.object({
       key: z.string().describe("Configuration key to update"),
       value: z.string().describe("New value for the key"),
     }),
-    widget: {
-      name: "config-panel",
-      invoking: "Updating config...",
-      invoked: "Config updated",
-    },
+    outputSchema: configOutputSchema,
   },
   async ({ key, value }, ctx) => {
     config[key] = value;
 
-    server.notifyResourceUpdated("config://settings");
+    await server.notifyResourceUpdated("config://settings");
 
     await ctx.sendNotification("custom/config-changed", { key, value });
 
-    return widget({
-      props: { config, featureFlags },
-      output: text(`Updated "${key}" to "${value}"`),
-    });
+    const data = { config, featureFlags };
+    return { content: [{ type: "text", text: `Updated "${key}" to "${value}"` }], structuredContent: data };
   }
 );
 
-server.tool(
+export const toggleFeature = server.tool(
   {
     name: "toggle-feature",
     description: "Toggle a feature flag on or off",
-    schema: z.object({
+    inputSchema: z.object({
       feature: z.string().describe("Feature flag name"),
       enabled: z.boolean().describe("Whether to enable the feature"),
     }),
@@ -96,32 +91,26 @@ server.tool(
   async ({ feature, enabled }) => {
     featureFlags[feature] = enabled;
 
-    await server.sendToolsListChanged();
+    await server.notifyToolsChanged();
 
-    return text(
-      `Feature "${feature}" ${enabled ? "enabled" : "disabled"}`
-    );
+    return { content: [{ type: "text", text: `Feature "${feature}" ${enabled ? "enabled" : "disabled"}` }] };
   }
 );
 
-server.tool(
+export const listRoots = server.tool(
   {
     name: "list-roots",
     description: "List the client workspace roots (if supported by the client)",
-    schema: z.object({}),
+    inputSchema: z.object({}),
   },
-  async (_params, ctx) => {
-    try {
-      const roots = await server.listRoots(ctx.session?.sessionId) ?? [];
-      return text(
-        `Client roots (${roots.length}):\n${roots.map((r: any, i: number) => `  ${i + 1}. ${r.uri ?? r.name ?? JSON.stringify(r)}`).join("\n")}`
-      );
-    } catch (err: any) {
-      return text(
-        `Could not list roots: ${err.message ?? "client does not support roots/list"}`
-      );
-    }
+  async () => {
+    return {
+      content: [{
+        type: "text",
+        text: "Could not list roots: v2 does not expose a request-scoped roots/list API.",
+      }],
+    };
   }
 );
 
-server.listen().then(() => console.log("Resource Watcher running"));
+export default server;
